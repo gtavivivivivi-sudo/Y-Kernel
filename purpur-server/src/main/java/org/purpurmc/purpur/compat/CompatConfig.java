@@ -16,6 +16,8 @@ import java.util.Set;
 /** Reads {@code <dir>/compat.properties}. All keys are optional. */
 public final class CompatConfig {
     public boolean enabled = true;
+    /** Derive rename rules automatically for 26.* plugins with unresolved symbols (classes and methods only). */
+    public boolean autoMap = true;
     /** Prefixes of server-side classes that are checked by the scanner (internal names). */
     public List<String> watchedPrefixes = List.of("net/minecraft/", "org/bukkit/", "io/papermc/", "com/mojang/", "org/purpurmc/", "org/spigotmc/");
     /** Lower-case substrings in a plugin's log output that mean "it is running degraded or crashed". */
@@ -38,6 +40,7 @@ public final class CompatConfig {
             return c;
         }
         c.enabled = Boolean.parseBoolean(p.getProperty("enabled", "true"));
+        c.autoMap = Boolean.parseBoolean(p.getProperty("auto-map", "true"));
         c.keywords = list(p.getProperty("keywords"), c.keywords, true);
         c.watchedPrefixes = list(p.getProperty("watched-prefixes"), c.watchedPrefixes, false);
         c.forced.addAll(list(p.getProperty("forced"), List.of(), false));

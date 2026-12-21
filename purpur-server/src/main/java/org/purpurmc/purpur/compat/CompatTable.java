@@ -3,7 +3,9 @@ package org.purpurmc.purpur.compat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -26,6 +28,7 @@ public final class CompatTable {
     private final Map<String, String> classesDotted = new HashMap<>();
     private final Map<String, String> methods = new HashMap<>();
     private final Map<String, String> fields = new HashMap<>();
+    private final List<String> ruleLines = new ArrayList<>();
 
     public static CompatTable parse(Iterable<String> lines) {
         CompatTable t = new CompatTable();
@@ -35,6 +38,7 @@ public final class CompatTable {
                 continue;
             }
             String[] p = line.split("\\s+");
+            t.ruleLines.add(line);
             switch (p[0]) {
                 case "class" -> {
                     if (p.length == 3) {
@@ -63,6 +67,30 @@ public final class CompatTable {
             return new CompatTable();
         }
         return parse(Files.readAllLines(file));
+    }
+
+    public void addClass(String oldName, String newName) {
+        classes.put(oldName, newName);
+        classesDotted.put(oldName.replace('/', '.'), newName.replace('/', '.'));
+        ruleLines.add("class " + oldName + " " + newName);
+    }
+
+    public void addMethod(String oldOwner, String name, String desc, String newName) {
+        methods.put(oldOwner + '.' + name + desc, newName);
+        ruleLines.add("method " + oldOwner + " " + name + " " + desc + " " + newName);
+    }
+
+    /** Copies all rules of {@code other} into this table. */
+    public void addAll(CompatTable other) {
+        classes.putAll(other.classes);
+        classesDotted.putAll(other.classesDotted);
+        methods.putAll(other.methods);
+        fields.putAll(other.fields);
+        ruleLines.addAll(other.ruleLines);
+    }
+
+    public List<String> toLines() {
+        return List.copyOf(ruleLines);
     }
 
     public boolean isEmpty() {
