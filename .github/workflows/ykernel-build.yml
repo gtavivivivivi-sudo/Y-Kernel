@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+env:
+  BUILD_NUMBER: ${{ github.run_number }}
+  CHANNEL: ${{ startsWith(github.ref, 'refs/tags/v') && 'STABLE' || 'EXPERIMENTAL' }}
+
 concurrency:
   group: ykernel-${{ github.ref }}
   cancel-in-progress: true
@@ -44,6 +48,9 @@ jobs:
       - name: Apply patches
         run: ./scripts/ci-gradle.sh applyAllPatches
 
+      - name: Strip upstream website links from sources
+        run: python3 scripts/strip-upstream-links.py
+
       - name: Scan applied sources for upstream links (diagnostic)
         continue-on-error: true
         run: |
@@ -65,7 +72,11 @@ jobs:
           find purpur-server/build -name "*.jar" -not -path "*/tmp/*" | sort > /tmp/all-jars.txt
           echo "::notice title=all jars::$(tr '\n' ';' < /tmp/all-jars.txt | cut -c1-2500)"
           grep -i -E "paperclip|bundler" /tmp/all-jars.txt > /tmp/runnable.txt || true
-          while read -r f; do cp "$f" "dist/Y-Kernel-$(basename "$f")"; done < /tmp/runnable.txt
+          MC=$(grep -E '^mcVersion' gradle.properties | cut -d= -f2 | tr -d ' \r')
+          while read -r f; do
+            case "$f" in *paperclip*) t=paperclip;; *bundler*) t=bundler;; *) t=jar;; esac
+            cp "$f" "dist/Y-Kernel-${MC}-b${BUILD_NUMBER}-${t}.jar"
+          done < /tmp/runnable.txt
           echo "::notice title=dist::$(ls -la dist | tr '\n' ';')"
 
       - uses: actions/upload-artifact@v4

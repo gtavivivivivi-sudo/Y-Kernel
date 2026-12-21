@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CI helper: runs gradle and, on failure, copies the reason into GitHub annotations.
-./gradlew "$@" --stacktrace 2>&1 | tee /tmp/gradle.log
+./gradlew "$@" -Pchannel="${CHANNEL:-EXPERIMENTAL}" --stacktrace 2>&1 | tee /tmp/gradle.log
 code=${PIPESTATUS[0]}
 if [ "$code" -ne 0 ]; then
   {
