@@ -45,29 +45,19 @@ jobs:
         run: ./scripts/ci-gradle.sh applyAllPatches
 
       - name: Build and test
-        run: ./scripts/ci-gradle.sh build -x :purpur-server:checkstyleMain
+        run: ./scripts/ci-gradle.sh build
 
-      - name: Build server jar
-        run: |
-          ./gradlew tasks --all -q 2>/dev/null | grep -i -E "jar" | head -40 > /tmp/jar-tasks.txt || true
-          echo "::notice title=jar tasks::$(tr '\n' ';' < /tmp/jar-tasks.txt | sed 's/%/%25/g' | cut -c1-3000)"
-          TASK=$(grep -o -E "^[A-Za-z]*(Paperclip|Bundler)Jar" /tmp/jar-tasks.txt | grep -i mojmap | head -1)
-          [ -z "$TASK" ] && TASK=$(grep -o -E "^[A-Za-z]*(Paperclip|Bundler)Jar" /tmp/jar-tasks.txt | head -1)
-          echo "::notice title=chosen jar task::${TASK:-none}"
-          if [ -n "$TASK" ]; then ./scripts/ci-gradle.sh "$TASK"; fi
+      - name: Build runnable server jars
+        run: ./scripts/ci-gradle.sh :purpur-server:createPaperclipJar :purpur-server:createBundlerJar
 
-      - name: Collect jar
+      - name: Collect jars
         run: |
           mkdir -p dist
-          find . -path ./dist -prune -o -path "*/build/libs/*.jar" -print \
-            | grep -v -E -- "-(sources|javadoc|dev|api)\.jar$" | head -5 | tee /tmp/jars.txt
-          i=0; while read -r f; do cp "$f" "dist/Y-Kernel-$(basename "$f")"; i=$((i+1)); done < /tmp/jars.txt
-          echo "::notice title=jars::$(ls dist | tr '\n' ' ')"
-
-      - name: Checkstyle (informational, does not block the jar)
-        if: always()
-        continue-on-error: true
-        run: ./scripts/ci-gradle.sh :purpur-server:checkstyleMain
+          find purpur-server/build -name "*.jar" -not -path "*/tmp/*" | sort > /tmp/all-jars.txt
+          echo "::notice title=all jars::$(tr '\n' ';' < /tmp/all-jars.txt | cut -c1-2500)"
+          grep -i -E "paperclip|bundler" /tmp/all-jars.txt > /tmp/runnable.txt || true
+          while read -r f; do cp "$f" "dist/Y-Kernel-$(basename "$f")"; done < /tmp/runnable.txt
+          echo "::notice title=dist::$(ls -la dist | tr '\n' ';')"
 
       - uses: actions/upload-artifact@v4
         with:
