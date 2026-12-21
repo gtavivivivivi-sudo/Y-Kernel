@@ -13,7 +13,7 @@ public class PurpurVersionFetcher implements VersionFetcher {
 
     @Override
     public long getCacheTime() {
-        return Long.MAX_VALUE;
+        return 3_600_000L; // 1 hour in ms (MAX_VALUE overflowed in VersionCommand)
     }
 
     @Override

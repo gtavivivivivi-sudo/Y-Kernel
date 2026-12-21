@@ -44,6 +44,15 @@ jobs:
       - name: Apply patches
         run: ./scripts/ci-gradle.sh applyAllPatches
 
+      - name: Scan applied sources for upstream links (diagnostic)
+        continue-on-error: true
+        run: |
+          grep -rIn -E "docs\.papermc\.io|madelinemiller|papermc\.io|purpurmc\.org|github\.com/(PaperMC|PurpurMC)" \
+            purpur-server/src purpur-api/src --include=*.java 2>/dev/null \
+            | grep -v -E "repo\.papermc\.io|^\S+:[0-9]+:\s*(//|\*|/\*)" > /tmp/links.txt || true
+          echo "::notice title=links count::$(wc -l < /tmp/links.txt)"
+          echo "::notice title=links::$(sed -E 's#^purpur-(server|api)/src/(main|minecraft)/java/##' /tmp/links.txt | cut -c1-170 | head -25 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g' | cut -c1-3500)"
+
       - name: Build and test
         run: ./scripts/ci-gradle.sh build
 
