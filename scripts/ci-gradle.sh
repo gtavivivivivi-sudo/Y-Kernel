@@ -9,4 +9,5 @@ if [ "$code" -ne 0 ]; then
   } | cut -c1-300 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g' | cut -c1-3800 \
     | while IFS= read -r l; do echo "::error title=Gradle $*::$l"; done
 fi
+[ "$code" -ne 0 ] && python3 scripts/ci-checkstyle-summary.py
 exit "$code"
