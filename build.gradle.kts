@@ -110,3 +110,10 @@ tasks.register("printPurpurVersion") {
         println(project.version)
     }
 }
+
+// Y-Kernel: the Y-Compat module (org.purpurmc.purpur.compat) is not held to the Paper checkstyle rules.
+project(":purpur-server") {
+    tasks.withType<Checkstyle>().configureEach {
+        exclude("org/purpurmc/purpur/compat/**")
+    }
+}
