@@ -17,15 +17,12 @@ if (!file(".git").exists()) {
         =====================[ ERROR ]=====================
          The Purpur project directory is not a properly cloned Git repository.
          
-         In order to build Purpur from source you must clone
-         the Purpur repository using Git, not download a code
+         In order to build Y-Kernel from source you must clone
+         the Y-Kernel repository using Git, not download a code
          zip from GitHub.
          
-         Built Purpur jars are available for download at
-         https://purpurmc.org/downloads
-         
-         See https://github.com/PurpurMC/Purpur/blob/HEAD/CONTRIBUTING.md
-         for further information on building and modifying Purpur.
+         See CONTRIBUTING.md for further information on building
+         and modifying Y-Kernel.
         ===================================================
     """.trimIndent()
     error(errorText)
