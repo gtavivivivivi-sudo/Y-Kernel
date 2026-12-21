@@ -127,7 +127,7 @@
 -            "Specification-Vendor" to "Paper Team",
 -            "Brand-Id" to "papermc:paper",
 -            "Brand-Name" to "Paper",
-+            "Specification-Vendor" to "Purpur Team", // Purpur
++            "Specification-Vendor" to "Y-Kernel Team", // Purpur
 +            "Brand-Id" to "purpurmc:purpur", // Purpur
 +            "Brand-Name" to "Purpur", // Purpur
              "Build-Number" to (build ?: ""),
