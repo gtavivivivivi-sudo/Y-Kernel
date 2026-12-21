@@ -128,8 +128,8 @@
 -            "Brand-Id" to "papermc:paper",
 -            "Brand-Name" to "Paper",
 +            "Specification-Vendor" to "Y-Kernel Team", // Purpur
-+            "Brand-Id" to "purpurmc:purpur", // Purpur
-+            "Brand-Name" to "Purpur", // Purpur
++            "Brand-Id" to "ykernel:ykernel", // Y-Kernel
++            "Brand-Name" to "Y-Kernel (Purpur Fork)", // Y-Kernel
              "Build-Number" to (build ?: ""),
              "Build-Time" to buildTime.toString(),
              "Git-Branch" to gitBranch,

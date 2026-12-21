@@ -13,8 +13,14 @@ after `./gradlew applyAllPatches`. Wire these three points there, then `./gradle
 3. Version getters (`Bukkit.getMinecraftVersion`, `getBukkitVersion`, `getVersion`, `ServerBuildInfo`):
    `return compat.versionFor(realValue);`
 
+4. Identity (so plugins that look for "Purpur" keep working while the server shows Y-Kernel):
+   `ServerBuildInfo.brandId()` -> `Key.key(compat.brandIdFor(real.asString()))`
+   `CraftServer.getVersion()/getBukkitVersion()` -> `compat.versionStringFor(real, brandName)`
+   The server name itself is already "Y-Kernel (Purpur Fork)" (contains "Purpur"); `isBrandCompatible` accepts
+   the Paper, Purpur and Y-Kernel ids.
+
 Files in `<server>/y-kernel/compat/`:
-- `compat.properties` - `enabled`, `keywords`, `forced`, `version.GrimAC=26.3`
+- `compat.properties` - `enabled`, `legacy-identity`, `legacy-brand-id`, `legacy-brand-name`, `keywords`, `forced`, `version.GrimAC=26.3`
 - `legacy.map` - rename table (see CompatTable javadoc)
 - `compat-state.properties` - plugins marked automatically; delete a line to reset
 

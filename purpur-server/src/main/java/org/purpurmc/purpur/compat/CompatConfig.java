@@ -18,6 +18,10 @@ public final class CompatConfig {
     public boolean enabled = true;
     /** Derive rename rules automatically for 26.* plugins with unresolved symbols (classes and methods only). */
     public boolean autoMap = true;
+    /** Plugins keep seeing the upstream Purpur identity (brand id, "git-Purpur-" version prefix). */
+    public boolean legacyIdentity = true;
+    public String legacyBrandId = "purpurmc:purpur";
+    public String legacyBrandName = "Purpur";
     /** Prefixes of server-side classes that are checked by the scanner (internal names). */
     public List<String> watchedPrefixes = List.of("net/minecraft/", "org/bukkit/", "io/papermc/", "com/mojang/", "org/purpurmc/", "org/spigotmc/");
     /** Lower-case substrings in a plugin's log output that mean "it is running degraded or crashed". */
@@ -41,6 +45,9 @@ public final class CompatConfig {
         }
         c.enabled = Boolean.parseBoolean(p.getProperty("enabled", "true"));
         c.autoMap = Boolean.parseBoolean(p.getProperty("auto-map", "true"));
+        c.legacyIdentity = Boolean.parseBoolean(p.getProperty("legacy-identity", "true"));
+        c.legacyBrandId = p.getProperty("legacy-brand-id", c.legacyBrandId).trim();
+        c.legacyBrandName = p.getProperty("legacy-brand-name", c.legacyBrandName).trim();
         c.keywords = list(p.getProperty("keywords"), c.keywords, true);
         c.watchedPrefixes = list(p.getProperty("watched-prefixes"), c.watchedPrefixes, false);
         c.forced.addAll(list(p.getProperty("forced"), List.of(), false));

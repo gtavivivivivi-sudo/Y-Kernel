@@ -30,6 +30,14 @@ public class CompatSelfTest {
         }
     }
 
+    public static class IdentityProbe implements Supplier<String> {
+        @Override
+        public String get() {
+            return TestHolder.service.brandIdFor("ykernel:ykernel") + "|"
+                + TestHolder.service.versionStringFor("git-Y-Kernel (Purpur Fork)-2667 (MC: 26.4)", "Y-Kernel (Purpur Fork)");
+        }
+    }
+
     static class PluginLoader extends ClassLoader {
         PluginLoader(ClassLoader parent) {
             super(parent);
@@ -106,6 +114,17 @@ public class CompatSelfTest {
         check("eligible: 26.1 vs 26.4", CompatService.eligible("26.1", "26.4.1"));
         check("not eligible: 1.21 plugin", !CompatService.eligible("1.21", "26.4"));
         check("not eligible: same version", !CompatService.eligible("26.4", "26.4"));
+
+        // 6b. identity hook: plugins see legacy Purpur identity, the server sees its own
+        Class<?> idProbe = pl.define("CompatSelfTest$IdentityProbe",
+            CompatSelfTest.class.getResourceAsStream("CompatSelfTest$IdentityProbe.class").readAllBytes());
+        @SuppressWarnings("unchecked")
+        Supplier<String> idInPlugin = (Supplier<String>) idProbe.getDeclaredConstructor().newInstance();
+        check("plugin sees legacy brand id + git-Purpur version (got " + idInPlugin.get() + ")",
+            "purpurmc:purpur|git-Purpur-2667 (MC: 26.4)".equals(idInPlugin.get()));
+        check("server keeps its own brand id", "ykernel:ykernel".equals(svc.brandIdFor("ykernel:ykernel")));
+        check("server keeps its own version string",
+            "git-Y-Kernel (Purpur Fork)-2667 (MC: 26.4)".equals(svc.versionStringFor("git-Y-Kernel (Purpur Fork)-2667 (MC: 26.4)", "Y-Kernel (Purpur Fork)")));
 
         // 7. log watcher marks a plugin that logs 'fallback'
         Logger lg = Logger.getAnonymousLogger();

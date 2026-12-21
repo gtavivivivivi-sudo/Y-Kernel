@@ -110,6 +110,21 @@ public final class CompatService {
             s -> s.map(f -> loaders.get(f.getDeclaringClass().getClassLoader())).filter(Objects::nonNull).findFirst().orElse(null));
     }
 
+    // ---- identity hook ----------------------------------------------------------------------------
+
+    /** Brand id for the caller: plugins get the upstream Purpur id, the server itself keeps its own. */
+    public String brandIdFor(String realBrandId) {
+        return cfg.enabled && cfg.legacyIdentity && callerPlugin() != null ? cfg.legacyBrandId : realBrandId;
+    }
+
+    /** Version string for the caller: for plugins the server brand is shown as "Purpur" (git-Purpur-NNN (MC: x)). */
+    public String versionStringFor(String realVersion, String realBrandName) {
+        if (cfg.enabled && cfg.legacyIdentity && realBrandName != null && !realBrandName.isEmpty() && callerPlugin() != null) {
+            return realVersion.replace(realBrandName, cfg.legacyBrandName);
+        }
+        return realVersion;
+    }
+
     // ---- 2. static dry run ------------------------------------------------------------------------
 
     public Set<CompatScanner.Missing> prescan(String plugin, Path jar, SymbolResolver resolver) throws IOException {
