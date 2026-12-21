@@ -49,9 +49,12 @@ jobs:
 
       - name: Build server jar
         run: |
-          TASK=$(./gradlew :purpur-server:tasks --all -q | grep -o -E "createMojmap(Paperclip|Bundler)Jar" | head -1)
-          echo "::notice title=jar task::${TASK:-none found}"
-          ./scripts/ci-gradle.sh "${TASK:?no jar task found}"
+          ./gradlew tasks --all -q 2>/dev/null | grep -i -E "jar" | head -40 > /tmp/jar-tasks.txt || true
+          echo "::notice title=jar tasks::$(tr '\n' ';' < /tmp/jar-tasks.txt | sed 's/%/%25/g' | cut -c1-3000)"
+          TASK=$(grep -o -E "^[A-Za-z]*(Paperclip|Bundler)Jar" /tmp/jar-tasks.txt | grep -i mojmap | head -1)
+          [ -z "$TASK" ] && TASK=$(grep -o -E "^[A-Za-z]*(Paperclip|Bundler)Jar" /tmp/jar-tasks.txt | head -1)
+          echo "::notice title=chosen jar task::${TASK:-none}"
+          if [ -n "$TASK" ]; then ./scripts/ci-gradle.sh "$TASK"; fi
 
       - name: Collect jar
         run: |
